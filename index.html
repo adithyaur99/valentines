@@ -400,37 +400,39 @@
         function runAway() {
             escapeCount++;
 
+            const card = document.querySelector('.card');
+            const cardRect = card.getBoundingClientRect();
             const btnRect = noBtn.getBoundingClientRect();
             const btnWidth = btnRect.width || 100;
             const btnHeight = btnRect.height || 50;
 
-            // Calculate safe bounds with padding to keep fully visible
+            // Calculate safe bounds within the card
             const padding = 20;
-            const minX = padding;
-            const minY = padding;
-            const maxX = window.innerWidth - btnWidth - padding;
-            const maxY = window.innerHeight - btnHeight - padding;
+            const minX = cardRect.left + padding;
+            const minY = cardRect.top + padding;
+            const maxX = cardRect.right - btnWidth - padding;
+            const maxY = cardRect.bottom - btnHeight - padding;
 
-            // Generate random position within safe bounds
+            // Generate random position within the card
             let newX = Math.random() * (maxX - minX) + minX;
             let newY = Math.random() * (maxY - minY) + minY;
 
-            // Make sure it moves a noticeable distance from current position
+            // Make sure it moves away from current position
             const currentX = btnRect.left;
             const currentY = btnRect.top;
 
-            if (Math.abs(newX - currentX) < 150) {
-                newX = currentX < maxX / 2 ? maxX - 50 : minX + 50;
+            if (Math.abs(newX - currentX) < 80) {
+                newX = currentX < (minX + maxX) / 2 ? maxX - 20 : minX + 20;
             }
-            if (Math.abs(newY - currentY) < 150) {
-                newY = currentY < maxY / 2 ? maxY - 50 : minY + 50;
+            if (Math.abs(newY - currentY) < 80) {
+                newY = currentY < (minY + maxY) / 2 ? maxY - 20 : minY + 20;
             }
 
-            // Clamp to ensure it stays within bounds
+            // Clamp to ensure it stays within the card
             newX = Math.max(minX, Math.min(newX, maxX));
             newY = Math.max(minY, Math.min(newY, maxY));
 
-            // Move button to fixed position
+            // Move button to fixed position within card
             noBtn.style.position = 'fixed';
             noBtn.style.left = newX + 'px';
             noBtn.style.top = newY + 'px';
