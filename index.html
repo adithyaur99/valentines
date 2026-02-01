@@ -400,28 +400,35 @@
         function runAway() {
             escapeCount++;
 
-            const container = document.getElementById('buttonsContainer');
-            const containerRect = container.getBoundingClientRect();
             const btnRect = noBtn.getBoundingClientRect();
+            const btnWidth = btnRect.width || 100;
+            const btnHeight = btnRect.height || 50;
 
-            // Calculate safe bounds
-            const maxX = window.innerWidth - btnRect.width - 20;
-            const maxY = window.innerHeight - btnRect.height - 20;
+            // Calculate safe bounds with padding to keep fully visible
+            const padding = 20;
+            const minX = padding;
+            const minY = padding;
+            const maxX = window.innerWidth - btnWidth - padding;
+            const maxY = window.innerHeight - btnHeight - padding;
 
-            // Random position
-            let newX = Math.random() * maxX;
-            let newY = Math.random() * maxY;
+            // Generate random position within safe bounds
+            let newX = Math.random() * (maxX - minX) + minX;
+            let newY = Math.random() * (maxY - minY) + minY;
 
-            // Make sure it's not too close to current position
+            // Make sure it moves a noticeable distance from current position
             const currentX = btnRect.left;
             const currentY = btnRect.top;
 
-            if (Math.abs(newX - currentX) < 100) {
-                newX = (newX + 200) % maxX;
+            if (Math.abs(newX - currentX) < 150) {
+                newX = currentX < maxX / 2 ? maxX - 50 : minX + 50;
             }
-            if (Math.abs(newY - currentY) < 100) {
-                newY = (newY + 200) % maxY;
+            if (Math.abs(newY - currentY) < 150) {
+                newY = currentY < maxY / 2 ? maxY - 50 : minY + 50;
             }
+
+            // Clamp to ensure it stays within bounds
+            newX = Math.max(minX, Math.min(newX, maxX));
+            newY = Math.max(minY, Math.min(newY, maxY));
 
             // Move button to fixed position
             noBtn.style.position = 'fixed';
